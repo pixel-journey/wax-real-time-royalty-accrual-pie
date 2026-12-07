@@ -13,3 +13,23 @@ export function splitSale(price: bigint, royaltyBps: number): Split {
   const royalty = (price * BigInt(royaltyBps)) / 10_000n;
   return { ok: true, royalty, seller: price - royalty };
 }
+
+/** True when royaltyBps is zero (seller keeps the full price). */
+export function isZeroRoyalty(price: bigint, royaltyBps: number): {
+  ok: false;
+  reason: string;
+} | { ok: true; zero: boolean } {
+  const row = splitSale(price, royaltyBps);
+  if (!row.ok) return row;
+  return { ok: true, zero: royaltyBps === 0 };
+}
+
+/** True when the seller receives the entire price (royalty is 0). */
+export function isFullSeller(price: bigint, royaltyBps: number): {
+  ok: false;
+  reason: string;
+} | { ok: true; full: boolean } {
+  const row = splitSale(price, royaltyBps);
+  if (!row.ok) return row;
+  return { ok: true, full: row.royalty === 0n && row.seller === price };
+}
