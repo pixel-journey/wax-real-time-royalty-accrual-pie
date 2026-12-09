@@ -33,3 +33,13 @@ export function isFullSeller(price: bigint, royaltyBps: number): {
   if (!row.ok) return row;
   return { ok: true, full: row.royalty === 0n && row.seller === price };
 }
+
+/** True when royalty is the full 10000 bps (seller receives 0). Not a live payout. */
+export function isMaxRoyalty(price: bigint, royaltyBps: number): {
+  ok: false;
+  reason: string;
+} | { ok: true; max: boolean } {
+  const row = splitSale(price, royaltyBps);
+  if (!row.ok) return row;
+  return { ok: true, max: royaltyBps === 10_000 && row.seller === 0n };
+}
