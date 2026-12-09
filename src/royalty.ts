@@ -43,3 +43,13 @@ export function isMaxRoyalty(price: bigint, royaltyBps: number): {
   if (!row.ok) return row;
   return { ok: true, max: royaltyBps === 10_000 && row.seller === 0n };
 }
+
+/** True when both royalty and seller keep a positive share. Not a live payout. */
+export function isPartialSplit(price: bigint, royaltyBps: number): {
+  ok: false;
+  reason: string;
+} | { ok: true; partial: boolean } {
+  const row = splitSale(price, royaltyBps);
+  if (!row.ok) return row;
+  return { ok: true, partial: row.royalty > 0n && row.seller > 0n };
+}
